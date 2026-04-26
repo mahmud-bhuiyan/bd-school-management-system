@@ -1,0 +1,2 @@
+/** Runs before React on non-dashboard routes to match `public-site-theme` in localStorage. */
+export const PUBLIC_THEME_BOOT_SCRIPT = `(function(){try{var p=location.pathname||"";var k="public-site-theme";var dk="dashboard-theme-last";var t=p.indexOf("/dashboard")===0?(localStorage.getItem(dk)||"dark"):(localStorage.getItem(k)||"dark");document.documentElement.classList.toggle("dark",t==="dark");}catch(e){}})();`;
