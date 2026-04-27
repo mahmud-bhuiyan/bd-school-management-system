@@ -1,12 +1,15 @@
-import { placeholderHref, placeholdersForRole } from "@/lib/dashboard-modules";
+import { PLACEHOLDER_MODULES, placeholderHref, STUDENT_MENU_SLUGS } from "@/lib/dashboard-modules";
 import type { UserRole } from "@/lib/roles";
 
 export { ROLES, type UserRole } from "@/lib/roles";
 
-type DashboardNavItem = {
+export type DashboardNavLink = { kind: "link"; label: string; href: string };
+export type DashboardNavGroup = {
+  kind: "group";
   label: string;
-  href: string;
+  items: { label: string; href: string }[];
 };
+export type DashboardNavEntry = DashboardNavLink | DashboardNavGroup;
 
 export const ROLE_LABELS: Record<UserRole, string> = {
   superadmin: "SuperAdmin",
@@ -14,52 +17,69 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   teacher: "Teacher",
 };
 
-function navForSuperadmin(): DashboardNavItem[] {
-  const head: DashboardNavItem[] = [
-    { label: "Dashboard", href: "/dashboard/superadmin" },
-    { label: "Manage Admins", href: "/dashboard/superadmin/admins" },
-    { label: "Manage Teachers", href: "/dashboard/superadmin/teachers" },
-    { label: "School website", href: "/dashboard/superadmin/settings" },
-    { label: "Security Users", href: "/dashboard/superadmin/security-users" },
-  ];
-  const rest = placeholdersForRole("superadmin").map((m) => ({
-    label: m.label,
-    href: placeholderHref("superadmin", m.slug),
-  }));
-  return [...head, ...rest];
+/** Shared account page for profile / password (sidebar footer links here). */
+export const DASHBOARD_ACCOUNT_HREF = "/dashboard/account";
+
+function schoolWebsiteNavHref(role: UserRole): string | null {
+  if (role === "admin") return "/dashboard/admin/settings";
+  if (role === "superadmin") return "/dashboard/superadmin/settings";
+  return null;
 }
 
-function navForAdmin(): DashboardNavItem[] {
-  const head: DashboardNavItem[] = [
-    { label: "Dashboard", href: "/dashboard/admin" },
-    { label: "Teachers", href: "/dashboard/admin/teachers" },
-    { label: "School website", href: "/dashboard/admin/settings" },
-  ];
-  const rest = placeholdersForRole("admin").map((m) => ({
-    label: m.label,
-    href: placeholderHref("admin", m.slug),
-  }));
-  return [...head, ...rest];
+function placeholderNavEntries(role: UserRole): DashboardNavEntry[] {
+  const modules = PLACEHOLDER_MODULES.filter((m) => m.roles.includes(role));
+  const studentItems = modules.filter((m) => STUDENT_MENU_SLUGS.includes(m.slug));
+  const otherItems = modules.filter((m) => !STUDENT_MENU_SLUGS.includes(m.slug));
+  const out: DashboardNavEntry[] = [];
+  if (studentItems.length > 0) {
+    out.push({
+      kind: "group",
+      label: "Student Menu",
+      items: studentItems.map((m) => ({
+        label: m.label,
+        href: placeholderHref(role, m.slug),
+      })),
+    });
+  }
+  for (const m of otherItems) {
+    out.push({ kind: "link", label: m.label, href: placeholderHref(role, m.slug) });
+  }
+  const schoolHref = schoolWebsiteNavHref(role);
+  if (schoolHref) {
+    out.push({ kind: "link", label: "School website", href: schoolHref });
+  }
+  return out;
 }
 
-function navForTeacher(): DashboardNavItem[] {
-  const head: DashboardNavItem[] = [
-    { label: "Dashboard", href: "/dashboard/teacher" },
-    { label: "Profile", href: "/dashboard/teacher/profile" },
-    { label: "Password", href: "/dashboard/teacher/password" },
+function navForSuperadmin(): DashboardNavEntry[] {
+  return [
+    { kind: "link", label: "Dashboard", href: "/dashboard/superadmin" },
+    { kind: "link", label: "Manage Admins", href: "/dashboard/superadmin/admins" },
+    { kind: "link", label: "Manage Teachers", href: "/dashboard/superadmin/teachers" },
+    { kind: "link", label: "Security Users", href: "/dashboard/superadmin/security-users" },
+    ...placeholderNavEntries("superadmin"),
   ];
-  const mid = placeholdersForRole("teacher").map((m) => ({
-    label: m.label,
-    href: placeholderHref("teacher", m.slug),
-  }));
-  const tail: DashboardNavItem[] = [
-    { label: "Class routine", href: "/dashboard/teacher/routine" },
-    { label: "Tickets", href: "/dashboard/teacher/tickets" },
-  ];
-  return [...head, ...mid, ...tail];
 }
 
-export const DASHBOARD_NAV: Record<UserRole, DashboardNavItem[]> = {
+function navForAdmin(): DashboardNavEntry[] {
+  return [
+    { kind: "link", label: "Dashboard", href: "/dashboard/admin" },
+    { kind: "link", label: "Teachers", href: "/dashboard/admin/teachers" },
+    ...placeholderNavEntries("admin"),
+  ];
+}
+
+function navForTeacher(): DashboardNavEntry[] {
+  return [
+    { kind: "link", label: "Dashboard", href: "/dashboard/teacher" },
+    { kind: "link", label: "Password", href: "/dashboard/teacher/password" },
+    ...placeholderNavEntries("teacher"),
+    { kind: "link", label: "Class routine", href: "/dashboard/teacher/routine" },
+    { kind: "link", label: "Tickets", href: "/dashboard/teacher/tickets" },
+  ];
+}
+
+export const DASHBOARD_NAV: Record<UserRole, DashboardNavEntry[]> = {
   superadmin: navForSuperadmin(),
   admin: navForAdmin(),
   teacher: navForTeacher(),

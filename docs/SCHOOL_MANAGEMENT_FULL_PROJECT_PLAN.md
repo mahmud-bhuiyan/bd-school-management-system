@@ -21,6 +21,7 @@ For run instructions, see [README.md](../README.md).
 12. [Environment variables](#12-environment-variables)
 13. [Cursor prompt starters](#13-cursor-prompt-starters)
 14. [Timeline and launch checklist](#14-timeline-and-launch-checklist)
+15. [Repo implementation snapshot](#15-repo-implementation-snapshot)
 
 ---
 
@@ -49,7 +50,7 @@ A single-school management system with:
 - Date Handling: date-fns
 - Form Handling: React Hook Form + Zod
 - HTTP Client: Axios
-- Toast Notifications: react-hot-toast
+- Toast Notifications: react-hot-toast (global `<Toaster />` in root layout via `components/providers/app-toaster.tsx`)
 - Table: @tanstack/react-table
 
 ## 3. Role System
@@ -59,14 +60,17 @@ A single-school management system with:
   - Can create/edit/delete Teachers
   - Can manage all modules
   - Can manage school settings
+  - Can edit own **Account settings** (`/dashboard/account`): name, email, optional 11-digit phone, password
 - Admin
   - Can create/edit/delete Teachers
   - Can manage most modules (except system-level)
+  - Can edit own **Account settings** (`/dashboard/account`): name, email, optional 11-digit phone, password
 - Teacher
   - Can view own profile
   - Can view assigned classes
   - Can view notices
-  - Can update own password
+  - Can update own password (dedicated password route and **Account settings** modal)
+  - Can edit own **Account settings** (`/dashboard/account`): name, email, optional 11-digit phone, password
 
 ## 4. Permission Matrix
 
@@ -124,6 +128,8 @@ A single-school management system with:
 
 For Phase 1, only SuperAdmin + Admin + Teacher panels and public website are built. Remaining modules are scaffolded as "Coming Soon" placeholders.
 
+**Live app navigation (snapshot):** Sidebar entries are built in `lib/constants.ts` from role-specific links plus `PLACEHOLDER_MODULES` in `lib/dashboard-modules.ts`. **Student Menu** is a collapsible group of placeholder links. **School website** (Admin / Superadmin) points at that role’s school settings screen. **Account settings** (`/dashboard/account`, `DASHBOARD_ACCOUNT_HREF`) is linked from the sidebar footer for every role. The in-app placeholder list is **smaller** than the full matrix in §4–§5 (e.g. *Basic Settings*, *General Accounts*, *Messaging*, *HR Menu*, *HR Attendance* are not placeholder rows until those modules exist).
+
 ## 6. Folder Structure
 
 ```text
@@ -134,6 +140,7 @@ school-management/
 │   ├── (dashboard)/
 │   └── api/
 ├── components/
+│   └── providers/        # e.g. session, theme sync, react-hot-toast Toaster
 ├── lib/
 ├── models/
 ├── types/
@@ -145,7 +152,7 @@ school-management/
 
 Implement in `models/*.ts` with Mongoose. Core entities:
 
-- **User** — name, email, hashed password, role (`superadmin` | `admin` | `teacher`), avatar, phone, address, `isActive`, `createdBy`, `lastLogin`, timestamps.
+- **User** — name, email, hashed password, role (`superadmin` | `admin` | `teacher`), optional avatar, optional **phone** (local mobile: **exactly 11 digits** when set; no country-code field; omitted when cleared), address, `isActive`, `createdBy`, `lastLogin`, `themePreference` (`light` | `dark`, default `dark`), timestamps. Legacy `phoneCountryCode` values on old documents are removed with `$unset` when the user saves their profile via `PATCH /api/users/me`.
 - **SchoolSettings** — school branding, homepage content, theme colors, contact details, SEO, timestamps.
 - **Student**, **Class**, **Attendance**, **Ticket** — as in the original spec; scaffold or implement per phase.
 
@@ -166,6 +173,7 @@ Implement in `models/*.ts` with Mongoose. Core entities:
 
 - `POST` / `GET` — `/api/auth/[...nextauth]` (Auth.js)
 - Users: `GET/POST /api/users`, `GET/PUT/DELETE /api/users/[id]`, `PATCH .../status`, `PATCH .../password`
+- Authenticated profile: `GET/PATCH /api/users/me` (name, email, optional 11-digit `phone` or empty to clear); `PATCH /api/users/me/theme` (dashboard `light` / `dark`)
 - Settings: `GET/PUT /api/settings`
 - Upload: `POST /api/upload`
 
@@ -178,6 +186,7 @@ Implement in `models/*.ts` with Mongoose. Core entities:
 - Tables with horizontal scroll on mobile
 - Grid patterns for forms and cards
 - Skeletons + empty states required
+- **Toasts:** Use `toast.success` / `toast.error` from `react-hot-toast` for transient feedback (e.g. Account settings after save or validation failure) instead of large inline alert banners where appropriate.
 
 ## 11. Public website
 
@@ -230,4 +239,15 @@ Use the six prompt blocks you provided for:
 - Loading, empty, and error states covered
 - Env vars documented
 - MongoDB indexes and auth secret secured
+
+## 15. Repo implementation snapshot
+
+Short-lived reference for what the **repo actually ships today** when it differs from the long-term module matrix (§4–§5).
+
+| Area | Details |
+| --- | --- |
+| **Account** | Route `/dashboard/account`; profile form (name, email, phone) with dirty-state **Save profile**; password change in a **modal**; feedback via **toasts** (`react-hot-toast`), not inline success banners. |
+| **Phone** | Shared helpers in `lib/user-phone.ts` (`USER_PHONE_DIGITS` = 11, sanitize digits-only input). **Frontend** validation before `PATCH`; **backend** Zod on `PATCH /api/users/me`. |
+| **Toasts** | `AppToaster` mounted in `app/layout.tsx` inside `AuthSessionProvider`; styled for light/dark (`html.dark`). |
+| **Placeholder modules** | Source of truth: `PLACEHOLDER_MODULES` in `lib/dashboard-modules.ts` — e.g. Manage Student ID, Student Attendance, Student Accounts, Admit Card, Exam & Result, Inventory, Calendar, Class Routine, Security R&P, Tickets (each row lists allowed roles). **Student Menu** slugs: `STUDENT_MENU_SLUGS` in the same file. |
 

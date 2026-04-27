@@ -9,6 +9,7 @@ export interface IUser extends mongoose.Document {
   password: string;
   role: UserRole;
   avatar?: string;
+  /** Local mobile: exactly 11 digits when set. */
   phone?: string;
   address?: string;
   isActive: boolean;
@@ -34,7 +35,7 @@ const UserSchema = new Schema<IUser, IUserModel>(
       default: "teacher",
     },
     avatar: { type: String },
-    phone: { type: String },
+    phone: { type: String, maxlength: 11 },
     address: { type: String },
     isActive: { type: Boolean, default: true },
     createdBy: { type: Schema.Types.ObjectId, ref: "User" },

@@ -72,15 +72,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user) {
         token.id = user.id;
         token.role = user.role;
+        token.name = user.name;
+        token.email = user.email;
         token.themePreference =
           user.themePreference && isUiThemePreference(user.themePreference)
             ? user.themePreference
             : "dark";
       }
       if (trigger === "update" && session) {
-        const patch = session as { user?: { themePreference?: unknown } };
+        const patch = session as {
+          user?: { themePreference?: unknown; name?: string; email?: string };
+        };
         if (isUiThemePreference(patch.user?.themePreference)) {
           token.themePreference = patch.user.themePreference;
+        }
+        if (typeof patch.user?.name === "string" && patch.user.name.trim()) {
+          token.name = patch.user.name.trim();
+        }
+        if (typeof patch.user?.email === "string" && patch.user.email.trim()) {
+          token.email = patch.user.email.trim().toLowerCase();
         }
       }
       return token;
@@ -91,6 +101,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         session.user.role = token.role as "superadmin" | "admin" | "teacher";
         session.user.themePreference =
           token.themePreference && isUiThemePreference(token.themePreference) ? token.themePreference : "dark";
+        if (typeof token.name === "string" && token.name) {
+          session.user.name = token.name;
+        }
+        if (typeof token.email === "string" && token.email) {
+          session.user.email = token.email;
+        }
       }
       return session;
     },

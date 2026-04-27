@@ -30,7 +30,7 @@ export default function MobileSidebar({ role }: MobileSidebarProps) {
               <aside className="relative z-60 flex h-full max-h-dvh w-80 max-w-[86vw] shrink-0 flex-col overflow-hidden border-r border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#08183a]">
                 <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-slate-50 px-4 dark:border-slate-800 dark:bg-[#07122d]/95">
                   <div className="min-w-0 pr-2">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-600 dark:text-slate-400">
                       BD School
                     </p>
                     <p className="truncate text-sm font-bold leading-tight text-slate-900 dark:text-white">

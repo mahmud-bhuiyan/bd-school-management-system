@@ -1,5 +1,14 @@
 import type { UserRole } from "@/lib/roles";
 
+/** Slugs shown under the collapsible "Student Menu" in the dashboard sidebar. */
+export const STUDENT_MENU_SLUGS: readonly string[] = [
+  "manage-student-id",
+  "student-attendance",
+  "student-accounts",
+  "admit-card",
+  "exam-result",
+];
+
 /** Placeholder modules (Phase 7). Real screens use paths outside `/module/`. */
 export type PlaceholderModule = {
   slug: string;
@@ -8,9 +17,6 @@ export type PlaceholderModule = {
 };
 
 export const PLACEHOLDER_MODULES: PlaceholderModule[] = [
-  { slug: "online-application", label: "Online Application", roles: ["superadmin", "admin"] },
-  { slug: "student-menu", label: "Student Menu", roles: ["superadmin", "admin", "teacher"] },
-  { slug: "diary-setting", label: "Diary Setting", roles: ["superadmin", "admin", "teacher"] },
   { slug: "manage-student-id", label: "Manage Student ID", roles: ["superadmin", "admin"] },
   {
     slug: "student-attendance",
@@ -18,20 +24,13 @@ export const PLACEHOLDER_MODULES: PlaceholderModule[] = [
     roles: ["superadmin", "admin", "teacher"],
   },
   { slug: "student-accounts", label: "Student Accounts", roles: ["superadmin", "admin"] },
-  { slug: "general-accounts", label: "General Accounts", roles: ["superadmin", "admin"] },
   { slug: "admit-card", label: "Admit Card", roles: ["superadmin", "admin", "teacher"] },
   { slug: "exam-result", label: "Exam & Result", roles: ["superadmin", "admin", "teacher"] },
-  { slug: "messaging", label: "Messaging", roles: ["superadmin", "admin", "teacher"] },
   { slug: "inventory", label: "Inventory", roles: ["superadmin", "admin"] },
-  { slug: "hr-menu", label: "HR Menu", roles: ["superadmin", "admin"] },
-  { slug: "hr-attendance", label: "HR Attendance", roles: ["superadmin", "admin", "teacher"] },
-  { slug: "machine-attendance", label: "Machine Attendance", roles: ["superadmin", "admin"] },
-  { slug: "payroll-menu", label: "Payroll Menu", roles: ["superadmin", "admin"] },
   { slug: "calendar", label: "Calendar", roles: ["superadmin", "admin", "teacher"] },
   { slug: "class-routine", label: "Class Routine", roles: ["superadmin", "admin"] },
   { slug: "security-rp", label: "Security R&P", roles: ["superadmin"] },
   { slug: "tickets", label: "Tickets", roles: ["superadmin", "admin"] },
-  { slug: "basic-settings", label: "Basic Settings", roles: ["superadmin", "admin"] },
 ];
 
 export function placeholderHref(role: UserRole, slug: string): string {

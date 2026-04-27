@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AuthSessionProvider } from "@/components/providers/auth-session-provider";
 import { AppHtmlTheme } from "@/components/providers/app-chrome";
+import { AppToaster } from "@/components/providers/app-toaster";
 import { PUBLIC_THEME_BOOT_SCRIPT } from "@/lib/theme-boot-script";
 import "./globals.css";
 
@@ -35,6 +36,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: PUBLIC_THEME_BOOT_SCRIPT }} />
         <AuthSessionProvider>
           <AppHtmlTheme />
+          <AppToaster />
           {children}
         </AuthSessionProvider>
       </body>

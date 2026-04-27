@@ -111,11 +111,11 @@ export default function ThemePreferenceSelect({ variant, className }: ThemePrefe
       type="button"
       onClick={onToggle}
       disabled={variant === "dashboard" && saving}
-      className={`inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-800 transition hover:bg-slate-100 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 ${className ?? ""}`}
+      className={`inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border-0 bg-transparent text-slate-800 transition hover:bg-slate-100/90 disabled:opacity-60 dark:text-slate-100 dark:hover:bg-white/10 ${className ?? ""}`}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
       title={isDark ? "Dark mode" : "Light mode"}
     >
-      {isDark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+      {isDark ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
     </button>
   );
 }

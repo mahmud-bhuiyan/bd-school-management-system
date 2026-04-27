@@ -64,12 +64,12 @@ export default function UsersTable({
   }
 
   return (
-    <section className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/50 p-4 shadow-sm">
+    <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/50">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-slate-100">{title}</h2>
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
         <Link
           href={addHref}
-          className="inline-flex min-h-10 items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
+          className="inline-flex min-h-10 items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
         >
           {addLabel}
         </Link>
@@ -83,9 +83,9 @@ export default function UsersTable({
             setPage(1);
           }}
           placeholder="Search by name or email"
-          className="min-h-10 w-full max-w-sm rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-slate-500"
+          className="min-h-10 w-full max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
         />
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-slate-500 dark:text-slate-400">
           {filteredUsers.length} result{filteredUsers.length === 1 ? "" : "s"}
         </p>
       </div>
@@ -96,9 +96,9 @@ export default function UsersTable({
         hasRows={pageUsers.length > 0}
       >
         {pageUsers.map((user) => (
-          <tr key={user.id} className="border-b border-slate-800">
-            <td className="px-3 py-3 text-slate-200 sm:px-4">{user.name}</td>
-            <td className="px-3 py-3 text-slate-400 sm:px-4">{user.email}</td>
+          <tr key={user.id} className="border-b border-slate-200 dark:border-slate-800">
+            <td className="px-3 py-3 text-slate-900 dark:text-slate-200 sm:px-4">{user.name}</td>
+            <td className="px-3 py-3 text-slate-600 dark:text-slate-400 sm:px-4">{user.email}</td>
             <td className="px-3 py-3 sm:px-4">
               <span
                 className={`rounded-full px-2 py-1 text-xs font-semibold ${
@@ -114,7 +114,7 @@ export default function UsersTable({
               <div className="flex flex-wrap gap-2">
                 <Link
                   href={`${editBasePath}/${user.id}/edit`}
-                  className="inline-flex min-h-9 items-center rounded-md border border-slate-600 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+                  className="inline-flex min-h-9 items-center rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   Edit
                 </Link>
@@ -122,7 +122,7 @@ export default function UsersTable({
                   type="button"
                   disabled={pendingId === user.id}
                   onClick={() => toggleStatus(user.id, !user.isActive)}
-                  className="inline-flex min-h-9 items-center rounded-md border border-slate-600 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex min-h-9 items-center rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   {pendingId === user.id
                     ? "Saving..."
@@ -136,7 +136,7 @@ export default function UsersTable({
         ))}
       </DataTable>
 
-      <div className="flex flex-col gap-3 text-sm text-slate-300 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 text-sm text-slate-600 dark:text-slate-300 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-center sm:text-left">
           Page {currentPage} of {totalPages}
         </p>
@@ -145,7 +145,7 @@ export default function UsersTable({
             type="button"
             onClick={() => setPage((prev) => Math.max(1, prev - 1))}
             disabled={currentPage === 1}
-            className="min-h-10 rounded-md border border-slate-600 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-10 rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             Previous
           </button>
@@ -153,7 +153,7 @@ export default function UsersTable({
             type="button"
             onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
             disabled={currentPage === totalPages}
-            className="min-h-10 rounded-md border border-slate-600 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-10 rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             Next
           </button>

@@ -1,12 +1,15 @@
-import type { ChangeEvent } from "react";
+import type { ChangeEvent, HTMLAttributes } from "react";
 
 type InputFieldProps = {
   name: string;
   label: string;
-  type?: "text" | "email" | "password";
+  type?: "text" | "email" | "password" | "date";
   placeholder?: string;
   required?: boolean;
   minLength?: number;
+  maxLength?: number;
+  inputMode?: HTMLAttributes<HTMLInputElement>["inputMode"];
+  autoComplete?: string;
   defaultValue?: string;
   value?: string;
   onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
@@ -20,6 +23,9 @@ export default function InputField({
   placeholder,
   required = false,
   minLength,
+  maxLength,
+  inputMode,
+  autoComplete,
   defaultValue,
   value,
   onChange,
@@ -34,11 +40,12 @@ export default function InputField({
         placeholder={placeholder}
         required={required}
         minLength={minLength}
-        defaultValue={defaultValue}
-        value={value}
-        onChange={onChange}
+        maxLength={maxLength}
+        inputMode={inputMode}
+        autoComplete={autoComplete}
+        {...(value !== undefined ? { value, onChange } : { defaultValue, onChange })}
         disabled={disabled}
-        className="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none ring-0 transition focus:border-slate-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950"
+        className="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none ring-0 transition focus:border-slate-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
       />
     </label>
   );
