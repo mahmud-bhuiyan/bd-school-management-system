@@ -72,7 +72,6 @@ function navForAdmin(): DashboardNavEntry[] {
 function navForTeacher(): DashboardNavEntry[] {
   return [
     { kind: "link", label: "Dashboard", href: "/dashboard/teacher" },
-    { kind: "link", label: "Password", href: "/dashboard/teacher/password" },
     ...placeholderNavEntries("teacher"),
     { kind: "link", label: "Class routine", href: "/dashboard/teacher/routine" },
     { kind: "link", label: "Tickets", href: "/dashboard/teacher/tickets" },

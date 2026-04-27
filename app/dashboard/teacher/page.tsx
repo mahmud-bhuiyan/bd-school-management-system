@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { auth } from "@/lib/auth";
 
 export default async function TeacherDashboardPage() {
@@ -10,8 +9,7 @@ export default async function TeacherDashboardPage() {
       <div>
         <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Teacher dashboard</h1>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-          Welcome back, {session.user.name}. Quick links and placeholders until academic modules are
-          connected.
+          Welcome back, {session.user.name}. Overview placeholders until academic modules are connected.
         </p>
       </div>
 
@@ -31,33 +29,6 @@ export default async function TeacherDashboardPage() {
             <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{card.hint}</p>
           </article>
         ))}
-      </div>
-
-      <div className="flex flex-wrap gap-3">
-        <Link
-          href="/dashboard/teacher/profile"
-          className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
-        >
-          Edit profile
-        </Link>
-        <Link
-          href="/dashboard/teacher/password"
-          className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
-        >
-          Change password
-        </Link>
-        <Link
-          href="/dashboard/teacher/routine"
-          className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
-        >
-          Class routine
-        </Link>
-        <Link
-          href="/dashboard/teacher/tickets"
-          className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
-        >
-          Tickets
-        </Link>
       </div>
     </section>
   );

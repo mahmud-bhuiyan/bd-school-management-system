@@ -1,9 +1,10 @@
+import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import TeacherPasswordForm from "@/components/dashboard/teacher-password-form";
 
+/** Legacy URL: password changes live under Account settings. */
 export default async function TeacherPasswordPage() {
   const session = await auth();
-  if (!session || session.user.role !== "teacher") return null;
-
-  return <TeacherPasswordForm userId={session.user.id} />;
+  if (!session) redirect("/login");
+  if (session.user.role !== "teacher") redirect("/dashboard");
+  redirect("/dashboard/account");
 }

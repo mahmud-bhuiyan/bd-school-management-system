@@ -69,7 +69,7 @@ A single-school management system with:
   - Can view own profile
   - Can view assigned classes
   - Can view notices
-  - Can update own password (dedicated password route and **Account settings** modal)
+  - Can update own password from **Account settings** (`/dashboard/account`, modal)
   - Can edit own **Account settings** (`/dashboard/account`): name, email, optional 11-digit phone, password
 
 ## 4. Permission Matrix
@@ -164,7 +164,7 @@ Implement in `models/*.ts` with Mongoose. Core entities:
 | 2 | Dashboard layout: sidebar (role-filtered nav), topbar, mobile sheet, stat cards |
 | 3 | SuperAdmin: admins, teachers, school settings, security users placeholder |
 | 4 | Admin: teachers (no hard delete), school website settings |
-| 5 | Teacher: dashboard, profile, password, routine/tickets placeholders |
+| 5 | Teacher: dashboard, profile, account (incl. password), routine/tickets placeholders |
 | 6 | Public website: homepage content + branding from settings |
 | 7 | “Coming Soon” pages for all other sidebar modules |
 | 8 | Responsive polish, tables, forms, loading/empty states |
