@@ -22,6 +22,7 @@ For run instructions, see [README.md](../README.md).
 13. [Cursor prompt starters](#13-cursor-prompt-starters)
 14. [Timeline and launch checklist](#14-timeline-and-launch-checklist)
 15. [Repo implementation snapshot](#15-repo-implementation-snapshot)
+16. [Module completion tracker](#16-module-completion-tracker)
 
 ---
 
@@ -74,61 +75,73 @@ A single-school management system with:
 
 ## 4. Permission Matrix
 
-| Module | SuperAdmin | Admin | Teacher |
-| --- | :---: | :---: | :---: |
-| Manage Admins | Yes | No | No |
-| Manage Teachers | Yes | Yes | No |
-| School Settings | Yes | Yes | No |
-| Online Applications | Yes | Yes | No |
-| Student Menu | Yes | Yes | View |
-| Diary Setting | Yes | Yes | Yes |
-| Manage Student ID | Yes | Yes | No |
-| Student Attendance | Yes | Yes | Yes |
-| Student Accounts | Yes | Yes | No |
-| General Accounts | Yes | Yes | No |
-| Admit Card | Yes | Yes | Yes |
-| Exam & Result | Yes | Yes | Yes |
-| Messaging | Yes | Yes | Yes |
-| Inventory | Yes | Yes | No |
-| HR Menu | Yes | Yes | No |
-| HR Attendance | Yes | Yes | Own |
-| Machine Attendance | Yes | Yes | No |
-| Payroll Menu | Yes | Yes | No |
-| Calendar | Yes | Yes | Yes |
-| Class Routine | Yes | Yes | Yes |
-| Security Users | Yes | No | No |
-| Security R&P | Yes | No | No |
-| Tickets | Yes | Yes | Yes |
-| Basic Settings | Yes | Yes | No |
+| Module | SuperAdmin | Admin | Teacher | Status |
+| --- | :---: | :---: | :---: | --- |
+| Manage Admins | Yes | No | No | **Complete** |
+| Manage Teachers | Yes | Yes | No | **Complete** |
+| School Settings | Yes | Yes | No | **Complete** |
+| Online Applications | Yes | Yes | No | Remaining (not started) |
+| Student Menu | Yes | Yes | View | Remaining (scaffolded) |
+| Diary Setting | Yes | Yes | Yes | Remaining (not started) |
+| Manage Student ID | Yes | Yes | No | Remaining (scaffolded) |
+| Student Attendance | Yes | Yes | Yes | Remaining (scaffolded) |
+| Student Accounts | Yes | Yes | No | Remaining (scaffolded) |
+| General Accounts | Yes | Yes | No | Remaining (not started) |
+| Admit Card | Yes | Yes | Yes | Remaining (scaffolded) |
+| Exam & Result | Yes | Yes | Yes | Remaining (scaffolded) |
+| Messaging | Yes | Yes | Yes | Remaining (not started) |
+| Inventory | Yes | Yes | No | Remaining (scaffolded) |
+| HR Menu | Yes | Yes | No | Remaining (not started) |
+| HR Attendance | Yes | Yes | Own | Remaining (not started) |
+| Machine Attendance | Yes | Yes | No | Remaining (not started) |
+| Payroll Menu | Yes | Yes | No | Remaining (not started) |
+| Calendar | Yes | Yes | Yes | Remaining (scaffolded) |
+| Class Routine | Yes | Yes | Yes | Remaining (scaffolded) |
+| Security Users | Yes | No | No | Remaining (scaffolded) |
+| Security R&P | Yes | No | No | Remaining (scaffolded) |
+| Tickets | Yes | Yes | Yes | Remaining (scaffolded) |
+| Basic Settings | Yes | Yes | No | Remaining (not started) |
+| Activity logs | Yes | Yes | Own | **Complete** |
+
+**Status labels:** **Complete** = working UI + API + model (where applicable). **Remaining (scaffolded)** = sidebar/route exists with “Coming soon” placeholder only. **Remaining (not started)** = not in codebase yet.
 
 ## 5. Sidebar Modules
 
-1. Dashboard
-2. Online Application
-3. Student Menu
-4. Diary Setting
-5. Manage Student ID
-6. Student Attendance
-7. Student Accounts
-8. General Accounts
-9. Admit Card
-10. Exam & Result
-11. Messaging
-12. Inventory
-13. HR Menu
-14. HR Attendance
-15. Machine Attendance
-16. Payroll Menu
-17. Calendar
-18. Class Routine
-19. Security Users
-20. Security R&P (Roles & Permissions)
-21. Tickets
-22. Basic Settings
+1. Dashboard — **Complete**
+2. Online Application — **Remaining (not started)**
+3. Student Menu — **Remaining (scaffolded)** — collapsible group; all child links are placeholders (Manage Student ID, Student Attendance, Student Accounts, Admit Card, Exam & Result)
+4. Diary Setting — **Remaining (not started)**
+5. Manage Student ID — **Remaining (scaffolded)**
+6. Student Attendance — **Remaining (scaffolded)**
+7. Student Accounts — **Remaining (scaffolded)**
+8. General Accounts — **Remaining (not started)**
+9. Admit Card — **Remaining (scaffolded)**
+10. Exam & Result — **Remaining (scaffolded)**
+11. Messaging — **Remaining (not started)**
+12. Inventory — **Remaining (scaffolded)**
+13. HR Menu — **Remaining (not started)**
+14. HR Attendance — **Remaining (not started)**
+15. Machine Attendance — **Remaining (not started)**
+16. Payroll Menu — **Remaining (not started)**
+17. Calendar — **Remaining (scaffolded)**
+18. Class Routine — **Remaining (scaffolded)**
+19. Security Users — **Remaining (scaffolded)**
+20. Security R&P (Roles & Permissions) — **Remaining (scaffolded)**
+21. Tickets — **Remaining (scaffolded)**
+22. Basic Settings — **Remaining (not started)**
 
-For Phase 1, only SuperAdmin + Admin + Teacher panels and public website are built. Remaining modules are scaffolded as "Coming Soon" placeholders.
+**Also live (not numbered in §5 list):**
 
-**Live app navigation (snapshot):** Sidebar entries are built in `lib/constants.ts` from role-specific links plus `PLACEHOLDER_MODULES` in `lib/dashboard-modules.ts`. **Student Menu** is a collapsible group of placeholder links. **School website** (Admin / Superadmin) points at that role’s school settings screen. **Account settings** (`/dashboard/account`, `DASHBOARD_ACCOUNT_HREF`) is linked from the sidebar footer for every role. The in-app placeholder list is **smaller** than the full matrix in §4–§5 (e.g. *Basic Settings*, *General Accounts*, *Messaging*, *HR Menu*, *HR Attendance* are not placeholder rows until those modules exist).
+- **Manage Admins** (SuperAdmin sidebar) — **Complete**
+- **Manage Teachers** / **Teachers** (SuperAdmin + Admin sidebar) — **Complete**
+- **School website** (SuperAdmin + Admin sidebar → school settings) — **Complete**
+- **Account settings** (sidebar footer, all roles) — **Complete**
+- **Activity logs** (sidebar, all roles; scoped by role) — **Complete**
+- **Public website** (`app/(public)/`, no login) — **Complete** (Phase 6 deliverable)
+
+Phases 1–6 are **Complete**. Remaining sidebar modules are either scaffolded as “Coming Soon” placeholders (Phase 7 partial) or not started.
+
+**Live app navigation (snapshot):** Sidebar entries are built in `lib/constants.ts` from role-specific links plus `PLACEHOLDER_MODULES` in `lib/dashboard-modules.ts`. **Student Menu** is a collapsible group of placeholder links. **School website** (Admin / Superadmin) points at that role’s school settings screen. **Account settings** (`/dashboard/account`, `DASHBOARD_ACCOUNT_HREF`) is linked from the sidebar footer for every role. The in-app placeholder list is **smaller** than the full matrix in §4–§5 (e.g. *Basic Settings*, *General Accounts*, *Messaging*, *HR Menu*, *HR Attendance* are not placeholder rows until those modules exist). See [§16 Module completion tracker](#16-module-completion-tracker) for the authoritative status table.
 
 ## 6. Folder Structure
 
@@ -152,30 +165,32 @@ school-management/
 
 Implement in `models/*.ts` with Mongoose. Core entities:
 
-- **User** — name, email, hashed password, role (`superadmin` | `admin` | `teacher`), optional avatar, optional **phone** (local mobile: **exactly 11 digits** when set; no country-code field; omitted when cleared), address, `isActive`, `createdBy`, `lastLogin`, `themePreference` (`light` | `dark`, default `dark`), timestamps. Legacy `phoneCountryCode` values on old documents are removed with `$unset` when the user saves their profile via `PATCH /api/users/me`.
-- **SchoolSettings** — school branding, homepage content, theme colors, contact details, SEO, timestamps.
-- **Student**, **Class**, **Attendance**, **Ticket** — as in the original spec; scaffold or implement per phase.
+- **User** — **Complete** — name, email, hashed password, role (`superadmin` | `admin` | `teacher`), optional avatar, optional **phone** (local mobile: **exactly 11 digits** when set; no country-code field; omitted when cleared), address, `isActive`, `createdBy`, `lastLogin`, `themePreference` (`light` | `dark`, default `dark`), timestamps. Legacy `phoneCountryCode` values on old documents are removed with `$unset` when the user saves their profile via `PATCH /api/users/me`.
+- **SchoolSettings** — **Complete** — school branding, homepage content, theme colors, contact details, SEO, timestamps.
+- **AuditLog** — **Complete** — append-only audit trail: actor snapshot, action code, summary, target, `visibility` (`school` | `system`), `schoolScope`, IP/user-agent, `createdAt` only (no updates/deletes).
+- **Student**, **Class**, **Attendance**, **Ticket** — **Remaining (not started)** — as in the original spec; scaffold or implement per phase.
 
 ## 8. Phase-by-phase build plan
 
-| Phase | Focus |
-| --- | --- |
-| 1 | Project setup, MongoDB, User model, Auth.js credentials, seed SuperAdmin, login, middleware/proxy, role redirects |
-| 2 | Dashboard layout: sidebar (role-filtered nav), topbar, mobile sheet, stat cards |
-| 3 | SuperAdmin: admins, teachers, school settings, security users placeholder |
-| 4 | Admin: teachers (no hard delete), school website settings |
-| 5 | Teacher: dashboard, profile, account (incl. password), routine/tickets placeholders |
-| 6 | Public website: homepage content + branding from settings |
-| 7 | “Coming Soon” pages for all other sidebar modules |
-| 8 | Responsive polish, tables, forms, loading/empty states |
+| Phase | Focus | Status |
+| --- | --- | --- |
+| 1 | Project setup, MongoDB, User model, Auth.js credentials, seed SuperAdmin, login, middleware/proxy, role redirects | **Complete** |
+| 2 | Dashboard layout: sidebar (role-filtered nav), topbar, mobile sheet, stat cards | **Complete** |
+| 3 | SuperAdmin: admins, teachers, school settings, security users placeholder | **Complete** (Security Users page is placeholder only) |
+| 4 | Admin: teachers (no hard delete), school website settings | **Complete** |
+| 5 | Teacher: dashboard, profile, account (incl. password), routine/tickets placeholders | **Complete** (routine/tickets are placeholders) |
+| 6 | Public website: homepage content + branding from settings | **Complete** |
+| 7 | “Coming Soon” pages for all other sidebar modules | **Remaining** — 10 modules scaffolded in `PLACEHOLDER_MODULES`; 8 spec modules not in nav |
+| 8 | Responsive polish, tables, forms, loading/empty states | **Remaining** — user tables/forms/toasts done; upload, email, charts, PDF not integrated |
 
 ## 9. API Routes
 
-- `POST` / `GET` — `/api/auth/[...nextauth]` (Auth.js)
-- Users: `GET/POST /api/users`, `GET/PUT/DELETE /api/users/[id]`, `PATCH .../status`, `PATCH .../password`
-- Authenticated profile: `GET/PATCH /api/users/me` (name, email, optional 11-digit `phone` or empty to clear); `PATCH /api/users/me/theme` (dashboard `light` / `dark`)
-- Settings: `GET/PUT /api/settings`
-- Upload: `POST /api/upload`
+- `POST` / `GET` — `/api/auth/[...nextauth]` (Auth.js) — **Complete**
+- Users: `GET/POST /api/users`, `GET/PUT/DELETE /api/users/[id]`, `PATCH .../status`, `PATCH .../password` — **Complete** (status via `PUT`; no separate `GET /api/users/[id]` or `PATCH .../status` route)
+- Authenticated profile: `GET/PATCH /api/users/me` (name, email, optional 11-digit `phone` or empty to clear); `PATCH /api/users/me/theme` (dashboard `light` / `dark`) — **Complete**
+- Settings: `GET/PUT /api/settings` — **Complete**
+- Audit logs: `GET /api/audit-logs` — **Complete** (read-only, role-scoped; append-only — no write/delete routes). User CRUD always logged via `lib/user-mutations.ts`. Email via `lib/email.ts` (`email.send`, `email.failed`). Messaging module should log `message.send` when built.
+- Upload: `POST /api/upload` — **Remaining (not started)**
 
 ## 10. UI and responsiveness
 
@@ -190,10 +205,10 @@ Implement in `models/*.ts` with Mongoose. Core entities:
 
 ## 11. Public website
 
-- No-login required
-- School branding from settings
-- Homepage welcome/about text and contact details
-- Metadata SEO and ISR
+- No-login required — **Complete**
+- School branding from settings — **Complete**
+- Homepage welcome/about text and contact details — **Complete**
+- Metadata SEO and ISR — **Complete**
 
 ## 12. Environment variables
 
@@ -232,22 +247,67 @@ Use the six prompt blocks you provided for:
 
 **Launch checklist:**
 
-- Role-based login and redirects
-- SuperAdmin/Admin/Teacher permissions work
-- Public website works without login
-- Responsive at 375px, 768px, 1280px
-- Loading, empty, and error states covered
-- Env vars documented
-- MongoDB indexes and auth secret secured
+- [x] Role-based login and redirects
+- [x] SuperAdmin/Admin/Teacher permissions work (for live modules)
+- [x] Public website works without login
+- [x] Responsive at 375px, 768px, 1280px (dashboard shell and live panels)
+- [ ] Loading, empty, and error states covered (all modules)
+- [x] Env vars documented
+- [ ] MongoDB indexes and auth secret secured (beyond User/Settings basics)
+- [ ] All sidebar modules implemented (19 of 22 + extras still remaining; see §16)
+- [ ] Cloudinary upload, email, charts, and PDF export integrated
 
 ## 15. Repo implementation snapshot
 
-Short-lived reference for what the **repo actually ships today** when it differs from the long-term module matrix (§4–§5).
+Short-lived reference for what the **repo actually ships today** when it differs from the long-term module matrix (§4–§5). **Authoritative module status:** [§16 Module completion tracker](#16-module-completion-tracker).
 
 | Area | Details |
 | --- | --- |
 | **Account** | Route `/dashboard/account`; profile form (name, email, phone) with dirty-state **Save profile**; password change in a **modal**; feedback via **toasts** (`react-hot-toast`), not inline success banners. |
 | **Phone** | Shared helpers in `lib/user-phone.ts` (`USER_PHONE_DIGITS` = 11, sanitize digits-only input). **Frontend** validation before `PATCH`; **backend** Zod on `PATCH /api/users/me`. |
 | **Toasts** | `AppToaster` mounted in `app/layout.tsx` inside `AuthSessionProvider`; styled for light/dark (`html.dark`). |
-| **Placeholder modules** | Source of truth: `PLACEHOLDER_MODULES` in `lib/dashboard-modules.ts` — e.g. Manage Student ID, Student Attendance, Student Accounts, Admit Card, Exam & Result, Inventory, Calendar, Class Routine, Security R&P, Tickets (each row lists allowed roles). **Student Menu** slugs: `STUDENT_MENU_SLUGS` in the same file. |
+| **Placeholder modules** | Source of truth: `PLACEHOLDER_MODULES` in `lib/dashboard-modules.ts` — Manage Student ID, Student Attendance, Student Accounts, Admit Card, Exam & Result, Inventory, Calendar, Class Routine, Security R&P, Tickets (each row lists allowed roles). **Student Menu** slugs: `STUDENT_MENU_SLUGS` in the same file. Nav assembly: `lib/constants.ts`. |
+| **Models** | `models/User.ts`, `models/SchoolSettings.ts`, `models/AuditLog.ts`. No Student, Class, Attendance, or Ticket schemas. |
+| **Activity logs** | Route `/dashboard/activity-logs`; `GET /api/audit-logs`; writers in `lib/audit-log.ts` and **`lib/user-mutations.ts`**. **SuperAdmin** sees all logs; **Admin** sees all Admin + Teacher actor logs; **Teacher** sees own `actorId` only. Logs cannot be deleted. |
+| **Dependencies not wired** | `cloudinary`, `next-cloudinary`, `nodemailer`, `recharts`, TipTap — installed in `package.json` but unused in app code. |
 
+## 16. Module completion tracker
+
+**Summary:** 8 areas **Complete** · 12 of 22 sidebar modules **Remaining (scaffolded)** · 9 of 22 **Remaining (not started)** · upload, email, PDF **Remaining (not started)**
+
+| Module / area | Status | Notes | Key paths |
+| --- | --- | --- | --- |
+| Dashboard | **Complete** | Role home pages with stat cards | `app/dashboard/superadmin/page.tsx`, `app/dashboard/admin/page.tsx`, `app/dashboard/teacher/page.tsx` |
+| Manage Admins | **Complete** | SuperAdmin CRUD | `app/dashboard/superadmin/admins/` |
+| Manage Teachers | **Complete** | SuperAdmin + Admin; Admin soft-deletes only | `app/dashboard/superadmin/teachers/`, `app/dashboard/admin/teachers/` |
+| School Settings / School website | **Complete** | Branding + homepage content | `app/dashboard/*/settings/`, `app/api/settings/`, `models/SchoolSettings.ts` |
+| Account settings | **Complete** | All roles; profile + password modal | `app/dashboard/account/`, `app/api/users/me/` |
+| Public website | **Complete** | ISR, SEO, settings-driven | `app/(public)/page.tsx`, `lib/public-site-queries.ts` |
+| Auth & roles | **Complete** | Credentials login, JWT, proxy redirects | `lib/auth.ts`, `app/api/auth/`, `proxy.ts` |
+| Activity logs | **Complete** | SuperAdmin: all; Admin: admin+teacher actors; Teacher: own | `lib/audit-log-query.ts`, `lib/user-mutations.ts`, `app/dashboard/activity-logs/` |
+| Online Application | Remaining (not started) | Not in sidebar or codebase | — |
+| Student Menu (group) | Remaining (scaffolded) | Collapsible nav; all children are placeholders | `lib/constants.ts`, `STUDENT_MENU_SLUGS` |
+| Diary Setting | Remaining (not started) | Not in `PLACEHOLDER_MODULES` or nav | — |
+| Manage Student ID | Remaining (scaffolded) | Coming soon placeholder | slug `manage-student-id` |
+| Student Attendance | Remaining (scaffolded) | Coming soon placeholder | slug `student-attendance` |
+| Student Accounts | Remaining (scaffolded) | Coming soon placeholder | slug `student-accounts` |
+| General Accounts | Remaining (not started) | Not in sidebar or codebase | — |
+| Admit Card | Remaining (scaffolded) | Coming soon placeholder | slug `admit-card` |
+| Exam & Result | Remaining (scaffolded) | Coming soon placeholder | slug `exam-result` |
+| Messaging | Remaining (not started) | Not in sidebar; admin dashboard shows “Coming in a later phase” | — |
+| Inventory | Remaining (scaffolded) | Coming soon placeholder | slug `inventory` |
+| HR Menu | Remaining (not started) | Not in sidebar or codebase | — |
+| HR Attendance | Remaining (not started) | Not in sidebar or codebase | — |
+| Machine Attendance | Remaining (not started) | Not in sidebar or codebase | — |
+| Payroll Menu | Remaining (not started) | Not in sidebar or codebase | — |
+| Calendar | Remaining (scaffolded) | Coming soon placeholder | slug `calendar` |
+| Class Routine | Remaining (scaffolded) | Module slug for admin/superadmin; teacher dedicated page | `app/dashboard/teacher/routine/page.tsx`, slug `class-routine` |
+| Security Users | Remaining (scaffolded) | Dedicated page, inline “Coming soon” | `app/dashboard/superadmin/security-users/page.tsx` |
+| Security R&P | Remaining (scaffolded) | Coming soon placeholder | slug `security-rp` |
+| Tickets | Remaining (scaffolded) | Module slug + teacher dedicated page | `app/dashboard/teacher/tickets/page.tsx`, slug `tickets` |
+| Basic Settings | Remaining (not started) | Distinct from school website settings; not in nav | — |
+| File upload (Cloudinary) | Remaining (not started) | Deps installed; no `/api/upload` or upload UI | — |
+| Email (Nodemailer) | Remaining (not started) | Dep installed; zero usage | — |
+| PDF export | Remaining (not started) | Planned in spec; not implemented | — |
+
+Placeholder UI is rendered by `components/dashboard/placeholder-module-page.tsx` via `app/dashboard/{role}/module/[slug]/page.tsx`.

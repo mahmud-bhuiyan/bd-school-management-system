@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
+import { sessionToActor, writeAuditLog } from "@/lib/audit-log";
 import { connectDB } from "@/lib/db";
 import { USER_PHONE_DIGITS, USER_PHONE_REGEX } from "@/lib/user-phone";
 import { User } from "@/models/User";
@@ -86,6 +87,17 @@ export async function PATCH(request: Request) {
 
   await user.save();
   await User.collection.updateOne({ _id: user._id }, { $unset: { phoneCountryCode: "" } });
+
+  const changedFields = Object.keys(patch);
+
+  await writeAuditLog({
+    actor: sessionToActor(session),
+    action: "profile.update",
+    summary: `${user.name} updated their profile`,
+    target: { type: "user", id: String(user._id), label: user.email },
+    metadata: { changedFields },
+    request,
+  });
 
   return NextResponse.json({
     message: "Profile updated",

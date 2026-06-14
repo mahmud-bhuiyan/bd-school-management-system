@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { sessionToActor, writeAuditLog } from "@/lib/audit-log";
 import { connectDB } from "@/lib/db";
 import { SchoolSettings } from "@/models/SchoolSettings";
 
@@ -27,6 +28,15 @@ export async function PUT(request: Request) {
     upsert: true,
     new: true,
     setDefaultsOnInsert: true,
+  });
+
+  await writeAuditLog({
+    actor: sessionToActor(session),
+    action: "settings.update",
+    summary: `${session.user.name ?? "User"} updated school settings`,
+    target: { type: "settings", id: String(settings._id), label: settings.schoolName },
+    metadata: { changedFields: Object.keys(body) },
+    request,
   });
 
   return NextResponse.json({ settings });

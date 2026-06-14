@@ -41,7 +41,17 @@ export default async function DashboardLayout({
                 <form
                   action={async () => {
                     "use server";
-                    const { signOut } = await import("@/lib/auth");
+                    const { auth, signOut } = await import("@/lib/auth");
+                    const { sessionToActor, writeAuditLog } = await import("@/lib/audit-log");
+                    const session = await auth();
+                    if (session) {
+                      await writeAuditLog({
+                        actor: sessionToActor(session),
+                        action: "auth.logout",
+                        summary: `${session.user.name ?? "User"} signed out`,
+                        visibility: "school",
+                      });
+                    }
                     await signOut({ redirectTo: "/login" });
                   }}
                 >

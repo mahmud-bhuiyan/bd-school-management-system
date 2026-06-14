@@ -1,36 +1,27 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
-import { connectDB } from "@/lib/db";
+import { createManagedUser } from "@/lib/user-mutations";
 import {
   DashboardFormActions,
   DashboardFormCard,
   DashboardInput,
 } from "@/components/dashboard/form-fields";
-import { User } from "@/models/User";
 
 async function createTeacher(formData: FormData) {
   "use server";
   const session = await auth();
   if (!session || session.user.role !== "admin") return;
 
-  const name = String(formData.get("name") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const password = String(formData.get("password") ?? "").trim();
-
-  if (!name || !email || password.length < 6) return;
-
-  await connectDB();
-  const existing = await User.findOne({ email });
-  if (existing) return;
-
-  await User.create({
-    name,
-    email,
-    password,
+  const result = await createManagedUser({
+    session,
+    name: String(formData.get("name") ?? ""),
+    email: String(formData.get("email") ?? ""),
+    password: String(formData.get("password") ?? ""),
     role: "teacher",
-    createdBy: session.user.id,
   });
+
+  if (!result.ok) return;
 
   revalidatePath("/dashboard/admin/teachers");
   redirect("/dashboard/admin/teachers");

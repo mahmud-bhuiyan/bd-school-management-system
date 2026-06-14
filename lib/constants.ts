@@ -20,6 +20,9 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 /** Shared account page for profile / password (sidebar footer links here). */
 export const DASHBOARD_ACCOUNT_HREF = "/dashboard/account";
 
+/** Shared activity logs page for all roles (scoped by role in API). */
+export const DASHBOARD_ACTIVITY_LOGS_HREF = "/dashboard/activity-logs";
+
 function schoolWebsiteNavHref(role: UserRole): string | null {
   if (role === "admin") return "/dashboard/admin/settings";
   if (role === "superadmin") return "/dashboard/superadmin/settings";
@@ -54,6 +57,7 @@ function placeholderNavEntries(role: UserRole): DashboardNavEntry[] {
 function navForSuperadmin(): DashboardNavEntry[] {
   return [
     { kind: "link", label: "Dashboard", href: "/dashboard/superadmin" },
+    { kind: "link", label: "Activity logs", href: DASHBOARD_ACTIVITY_LOGS_HREF },
     { kind: "link", label: "Manage Admins", href: "/dashboard/superadmin/admins" },
     { kind: "link", label: "Manage Teachers", href: "/dashboard/superadmin/teachers" },
     { kind: "link", label: "Security Users", href: "/dashboard/superadmin/security-users" },
@@ -64,6 +68,7 @@ function navForSuperadmin(): DashboardNavEntry[] {
 function navForAdmin(): DashboardNavEntry[] {
   return [
     { kind: "link", label: "Dashboard", href: "/dashboard/admin" },
+    { kind: "link", label: "Activity logs", href: DASHBOARD_ACTIVITY_LOGS_HREF },
     { kind: "link", label: "Teachers", href: "/dashboard/admin/teachers" },
     ...placeholderNavEntries("admin"),
   ];
@@ -72,6 +77,7 @@ function navForAdmin(): DashboardNavEntry[] {
 function navForTeacher(): DashboardNavEntry[] {
   return [
     { kind: "link", label: "Dashboard", href: "/dashboard/teacher" },
+    { kind: "link", label: "Activity logs", href: DASHBOARD_ACTIVITY_LOGS_HREF },
     ...placeholderNavEntries("teacher"),
     { kind: "link", label: "Class routine", href: "/dashboard/teacher/routine" },
     { kind: "link", label: "Tickets", href: "/dashboard/teacher/tickets" },

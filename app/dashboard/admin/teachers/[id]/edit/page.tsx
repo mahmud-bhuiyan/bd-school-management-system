@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
+import { updateManagedUser } from "@/lib/user-mutations";
 import {
   DashboardFormActions,
   DashboardFormCard,
@@ -19,21 +20,17 @@ async function updateTeacher(formData: FormData) {
   if (!session || session.user.role !== "admin") return;
 
   const id = String(formData.get("id") ?? "");
-  const name = String(formData.get("name") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const result = await updateManagedUser({
+    session,
+    id,
+    expectedRole: "teacher",
+    patch: {
+      name: String(formData.get("name") ?? ""),
+      email: String(formData.get("email") ?? ""),
+    },
+  });
 
-  if (!id || !name || !email) return;
-
-  await connectDB();
-  const teacher = await User.findById(id);
-  if (!teacher || teacher.role !== "teacher") return;
-
-  const sameEmail = await User.findOne({ email, _id: { $ne: id } });
-  if (sameEmail) return;
-
-  teacher.name = name;
-  teacher.email = email;
-  await teacher.save();
+  if (!result.ok) return;
 
   revalidatePath("/dashboard/admin/teachers");
   redirect("/dashboard/admin/teachers");

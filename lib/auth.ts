@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
+import { writeAuditLog } from "@/lib/audit-log";
 import { connectDB } from "@/lib/db";
 import { User } from "@/models/User";
 import { isUiThemePreference, type UiThemePreference } from "@/lib/ui-theme";
@@ -44,13 +45,41 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         await connectDB();
         const user = await User.findOne({ email: parsed.data.email }).select("+password");
-        if (!user || !user.isActive) return null;
+        if (!user || !user.isActive) {
+          await writeAuditLog({
+            action: "auth.login_failed",
+            summary: `Failed login attempt for ${parsed.data.email}`,
+            target: { type: "auth", label: parsed.data.email },
+            visibility: "school",
+          });
+          return null;
+        }
 
         const isValid = await user.comparePassword(parsed.data.password);
-        if (!isValid) return null;
+        if (!isValid) {
+          await writeAuditLog({
+            action: "auth.login_failed",
+            summary: `Failed login attempt for ${parsed.data.email}`,
+            target: { type: "auth", label: parsed.data.email },
+            visibility: "school",
+          });
+          return null;
+        }
 
         user.lastLogin = new Date();
         await user.save();
+
+        await writeAuditLog({
+          actor: {
+            id: String(user._id),
+            name: user.name,
+            email: user.email,
+            role: user.role,
+          },
+          action: "auth.login",
+          summary: `${user.name} signed in`,
+          visibility: "school",
+        });
 
         const themePreference: UiThemePreference =
           user.themePreference && isUiThemePreference(user.themePreference)

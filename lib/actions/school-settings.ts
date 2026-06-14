@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
+import { sessionToActor, writeAuditLog } from "@/lib/audit-log";
 import { connectDB } from "@/lib/db";
 import { SchoolSettings } from "@/models/SchoolSettings";
 
@@ -26,10 +27,19 @@ export async function updateSchoolSettingsFromForm(formData: FormData) {
     metaDescription: String(formData.get("metaDescription") ?? "").trim(),
   };
 
-  await SchoolSettings.findOneAndUpdate({}, payload, {
+  const settings = await SchoolSettings.findOneAndUpdate({}, payload, {
     upsert: true,
     new: true,
     setDefaultsOnInsert: true,
+  });
+
+  await writeAuditLog({
+    actor: sessionToActor(session),
+    action: "settings.update",
+    summary: `${session.user.name ?? "User"} updated school settings`,
+    target: { type: "settings", id: String(settings._id), label: settings.schoolName },
+    metadata: { changedFields: Object.keys(payload), source: "server-action" },
+    visibility: "school",
   });
 
   revalidatePath("/dashboard/superadmin/settings");

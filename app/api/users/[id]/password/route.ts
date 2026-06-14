@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { sessionToActor, writeAuditLog } from "@/lib/audit-log";
 import { changeUserPassword } from "@/lib/user-password";
 
 type Context = {
@@ -32,6 +33,14 @@ export async function PATCH(request: Request, context: Context) {
   if (!result.ok) {
     return NextResponse.json({ message: result.message }, { status: result.status });
   }
+
+  await writeAuditLog({
+    actor: sessionToActor(session),
+    action: "password.change",
+    summary: `${session.user.name ?? "User"} changed their password`,
+    target: { type: "user", id, label: session.user.email ?? undefined },
+    request,
+  });
 
   return NextResponse.json({ message: "Password updated" });
 }
