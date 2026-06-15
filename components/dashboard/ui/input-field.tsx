@@ -1,4 +1,5 @@
 import type { ChangeEvent, HTMLAttributes } from "react";
+import FieldLabel from "@/components/dashboard/ui/field-label";
 
 type InputFieldProps = {
   name: string;
@@ -33,7 +34,7 @@ export default function InputField({
 }: InputFieldProps) {
   return (
     <label className="space-y-2">
-      <span className="text-sm font-medium text-slate-700 dark:text-slate-300">{label}</span>
+      <FieldLabel label={label} required={required} />
       <input
         name={name}
         type={type}

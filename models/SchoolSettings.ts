@@ -1,4 +1,6 @@
 import mongoose, { Schema } from "mongoose";
+import type { SectionCapacityByClass } from "@/lib/school-section-capacity.constants";
+import { DEFAULT_SECTION_CAPACITY } from "@/lib/school-section-capacity.constants";
 
 export interface ISchoolSettings extends mongoose.Document {
   schoolName: string;
@@ -13,6 +15,10 @@ export interface ISchoolSettings extends mongoose.Document {
   publicWelcomeText?: string;
   /** Optional SEO description for the public homepage; falls back to slogan if empty. */
   metaDescription?: string;
+  /** Max active students per section when auto-assigning on registration (default 40). */
+  defaultSectionCapacity: number;
+  /** Optional per-class overrides, keyed by class level string e.g. "5" → 45. */
+  sectionCapacityByClass: SectionCapacityByClass;
 }
 
 const SchoolSettingsSchema = new Schema<ISchoolSettings>(
@@ -27,6 +33,16 @@ const SchoolSettingsSchema = new Schema<ISchoolSettings>(
     address: { type: String, trim: true, default: "" },
     publicWelcomeText: { type: String, trim: true, default: "" },
     metaDescription: { type: String, trim: true, default: "" },
+    defaultSectionCapacity: {
+      type: Number,
+      default: DEFAULT_SECTION_CAPACITY,
+      min: 1,
+      max: 999,
+    },
+    sectionCapacityByClass: {
+      type: Schema.Types.Mixed,
+      default: {},
+    },
   },
   { timestamps: true }
 );

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import ConfirmDialog from "@/components/dashboard/ui/confirm-dialog";
 import DataTable from "@/components/dashboard/ui/data-table";
 
 type UserTableItem = {
@@ -23,6 +24,29 @@ type UsersTableProps = {
 
 const PAGE_SIZE = 8;
 
+type ConfirmAction = "activate" | "deactivate";
+
+type ConfirmState = {
+  action: ConfirmAction;
+  userId: string;
+  userName: string;
+};
+
+function confirmCopy(action: ConfirmAction, userName: string, roleLabel: string) {
+  if (action === "activate") {
+    return {
+      title: `Activate ${roleLabel}`,
+      message: `Activate ${userName}? This account will be able to sign in again.`,
+      confirmLabel: "Activate",
+    };
+  }
+  return {
+    title: `Deactivate ${roleLabel}`,
+    message: `Deactivate ${userName}? The account will remain in the system but cannot sign in.`,
+    confirmLabel: "Deactivate",
+  };
+}
+
 export default function UsersTable({
   users,
   editBasePath,
@@ -35,6 +59,7 @@ export default function UsersTable({
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
 
   const filteredUsers = useMemo(() => {
     const value = search.trim().toLowerCase();
@@ -52,19 +77,44 @@ export default function UsersTable({
   async function toggleStatus(userId: string, nextState: boolean) {
     setPendingId(userId);
     try {
-      await fetch(`/api/users/${userId}`, {
+      const response = await fetch(`/api/users/${userId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ isActive: nextState }),
       });
+      if (!response.ok) {
+        return;
+      }
+      setConfirmState(null);
       router.refresh();
     } finally {
       setPendingId(null);
     }
   }
 
+  async function handleConfirm() {
+    if (!confirmState) return;
+    await toggleStatus(confirmState.userId, confirmState.action === "activate");
+  }
+
+  const dialog = confirmState
+    ? confirmCopy(confirmState.action, confirmState.userName, toggleRoleLabel)
+    : null;
+
   return (
     <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/50">
+      <ConfirmDialog
+        open={confirmState !== null}
+        title={dialog?.title ?? "Confirm action"}
+        message={dialog?.message ?? ""}
+        confirmLabel={dialog?.confirmLabel}
+        loading={pendingId === confirmState?.userId}
+        onCancel={() => {
+          if (pendingId) return;
+          setConfirmState(null);
+        }}
+        onConfirm={() => void handleConfirm()}
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
         <Link
@@ -121,7 +171,13 @@ export default function UsersTable({
                 <button
                   type="button"
                   disabled={pendingId === user.id}
-                  onClick={() => toggleStatus(user.id, !user.isActive)}
+                  onClick={() =>
+                    setConfirmState({
+                      action: user.isActive ? "deactivate" : "activate",
+                      userId: user.id,
+                      userName: user.name,
+                    })
+                  }
                   className="inline-flex min-h-9 items-center rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   {pendingId === user.id

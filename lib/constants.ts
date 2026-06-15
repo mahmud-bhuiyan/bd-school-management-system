@@ -1,4 +1,9 @@
-import { PLACEHOLDER_MODULES, placeholderHref, STUDENT_MENU_SLUGS } from "@/lib/dashboard-modules";
+import {
+  PLACEHOLDER_MODULES,
+  placeholderHref,
+  STUDENT_MENU_SLUGS,
+  isPlaceholderSlugForRole,
+} from "@/lib/dashboard-modules";
 import type { UserRole } from "@/lib/roles";
 
 export { ROLES, type UserRole } from "@/lib/roles";
@@ -29,19 +34,45 @@ function schoolWebsiteNavHref(role: UserRole): string | null {
   return null;
 }
 
+function studentMenuLabel(slug: string): string {
+  if (slug === "manage-student-id") return "Student List";
+  if (slug === "class-management") return "Class List";
+  return PLACEHOLDER_MODULES.find((m) => m.slug === slug)?.label ?? slug;
+}
+
+function studentMenuHref(role: UserRole, slug: string): string | null {
+  if (slug === "manage-student-id") {
+    if (role === "admin" || role === "superadmin") {
+      return `/dashboard/${role}/students`;
+    }
+    return null;
+  }
+  if (slug === "class-management") {
+    if (role === "admin" || role === "superadmin") {
+      return `/dashboard/${role}/classes`;
+    }
+    return null;
+  }
+  if (isPlaceholderSlugForRole(role, slug)) {
+    return placeholderHref(role, slug);
+  }
+  return null;
+}
+
 function placeholderNavEntries(role: UserRole): DashboardNavEntry[] {
   const modules = PLACEHOLDER_MODULES.filter((m) => m.roles.includes(role));
-  const studentItems = modules.filter((m) => STUDENT_MENU_SLUGS.includes(m.slug));
+  const studentItems = STUDENT_MENU_SLUGS.map((slug) => {
+    const href = studentMenuHref(role, slug);
+    if (!href) return null;
+    return { label: studentMenuLabel(slug), href };
+  }).filter((item): item is { label: string; href: string } => item !== null);
   const otherItems = modules.filter((m) => !STUDENT_MENU_SLUGS.includes(m.slug));
   const out: DashboardNavEntry[] = [];
   if (studentItems.length > 0) {
     out.push({
       kind: "group",
-      label: "Student Menu",
-      items: studentItems.map((m) => ({
-        label: m.label,
-        href: placeholderHref(role, m.slug),
-      })),
+      label: "Students",
+      items: studentItems,
     });
   }
   for (const m of otherItems) {

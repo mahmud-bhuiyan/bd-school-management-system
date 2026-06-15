@@ -12,6 +12,11 @@ export const AUDIT_LOG_ACTIONS = [
   "email.send",
   "email.failed",
   "message.send",
+  "student.create",
+  "student.update",
+  "student.delete",
+  "class.create",
+  "class.update",
 ] as const;
 
 export type AuditLogAction = (typeof AUDIT_LOG_ACTIONS)[number];
@@ -30,6 +35,11 @@ export const AUDIT_LOG_ACTION_LABELS: Record<AuditLogAction, string> = {
   "email.send": "Email sent",
   "email.failed": "Email failed",
   "message.send": "Message sent",
+  "student.create": "Student created",
+  "student.update": "Student updated",
+  "student.delete": "Student deleted",
+  "class.create": "Class created",
+  "class.update": "Class updated",
 };
 
 export type AuditLogVisibility = "school" | "system";

@@ -1,7 +1,8 @@
 import type { UserRole } from "@/lib/roles";
 
-/** Slugs shown under the collapsible "Student Menu" in the dashboard sidebar. */
+/** Slugs shown under the collapsible "Students" group in the dashboard sidebar. */
 export const STUDENT_MENU_SLUGS: readonly string[] = [
+  "class-management",
   "manage-student-id",
   "student-attendance",
   "student-accounts",
@@ -17,7 +18,6 @@ export type PlaceholderModule = {
 };
 
 export const PLACEHOLDER_MODULES: PlaceholderModule[] = [
-  { slug: "manage-student-id", label: "Manage Student ID", roles: ["superadmin", "admin"] },
   {
     slug: "student-attendance",
     label: "Student Attendance",

@@ -144,6 +144,7 @@ export default function SchoolSettingsForm({ action, initialValues }: SchoolSett
           placeholder="Short summary for search engines (optional)"
         />
       </div>
+
       <SaveButton disabledByDirty={!isDirty} />
     </form>
   );

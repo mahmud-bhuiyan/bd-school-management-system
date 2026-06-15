@@ -48,6 +48,7 @@ const AuditLogSchema = new Schema<IAuditLog>(
 AuditLogSchema.index({ createdAt: -1 });
 AuditLogSchema.index({ actorId: 1, createdAt: -1 });
 AuditLogSchema.index({ visibility: 1, createdAt: -1 });
+AuditLogSchema.index({ targetType: 1, targetId: 1, createdAt: -1 });
 
 for (const hook of ["deleteOne", "deleteMany", "findOneAndDelete", "findOneAndUpdate", "updateOne", "updateMany"] as const) {
   AuditLogSchema.pre(hook, function blockAuditLogMutation() {
