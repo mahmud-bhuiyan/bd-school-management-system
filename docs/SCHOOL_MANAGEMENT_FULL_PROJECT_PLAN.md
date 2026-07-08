@@ -1,6 +1,7 @@
 # School Management System — Full Project Plan
 
 **This file is the single canonical product and delivery spec for the repo.**  
+For the current as-built status of every module, see [PROJECT_STATUS_AND_MODULES.md](./PROJECT_STATUS_AND_MODULES.md).  
 For run instructions, see [README.md](../README.md).
 
 > Next.js + MERN Stack | Fully Responsive | Single School
@@ -80,14 +81,15 @@ A single-school management system with:
 | Manage Admins | Yes | No | No | **Complete** |
 | Manage Teachers | Yes | Yes | No | **Complete** |
 | School Settings | Yes | Yes | No | **Complete** |
+| Class Management | Yes | Yes | No | **Complete** |
 | Online Applications | Yes | Yes | No | Remaining (not started) |
-| Student Menu | Yes | Yes | View | Partial (Student Management live) |
+| Student Menu | Yes | Yes | View | Partial (Class List, Student List, Admit Card live) |
 | Diary Setting | Yes | Yes | Yes | Remaining (not started) |
 | Student Management | Yes | Yes | No | **Complete** |
 | Student Attendance | Yes | Yes | Yes | Remaining (scaffolded) |
 | Student Accounts | Yes | Yes | No | Remaining (scaffolded) |
 | General Accounts | Yes | Yes | No | Remaining (not started) |
-| Admit Card | Yes | Yes | Yes | Remaining (scaffolded) |
+| Admit Card | Yes | Yes | Yes | **Complete (v1)** |
 | Exam & Result | Yes | Yes | Yes | Remaining (scaffolded) |
 | Messaging | Yes | Yes | Yes | Remaining (not started) |
 | Inventory | Yes | Yes | No | Remaining (scaffolded) |
@@ -109,13 +111,13 @@ A single-school management system with:
 
 1. Dashboard — **Complete**
 2. Online Application — **Remaining (not started)**
-3. Student Menu — **Partial** — collapsible group; **Student Management** is live; other child links are placeholders (Student Attendance, Student Accounts, Admit Card, Exam & Result)
+3. Student Menu — **Partial** — collapsible group; **Class List**, **Student List**, and **Admit Card** are live; other child links are placeholders (Student Attendance, Student Accounts, Exam & Result)
 4. Diary Setting — **Remaining (not started)**
 5. Student Management — **Complete**
 6. Student Attendance — **Remaining (scaffolded)**
 7. Student Accounts — **Remaining (scaffolded)**
 8. General Accounts — **Remaining (not started)**
-9. Admit Card — **Remaining (scaffolded)**
+9. Admit Card — **Complete (v1)**
 10. Exam & Result — **Remaining (scaffolded)**
 11. Messaging — **Remaining (not started)**
 12. Inventory — **Remaining (scaffolded)**
@@ -168,7 +170,9 @@ Implement in `models/*.ts` with Mongoose. Core entities:
 - **User** — **Complete** — name, email, hashed password, role (`superadmin` | `admin` | `teacher`), optional avatar, optional **phone** (local mobile: **exactly 11 digits** when set; no country-code field; omitted when cleared), address, `isActive`, `createdBy`, `lastLogin`, `themePreference` (`light` | `dark`, default `dark`), timestamps. Legacy `phoneCountryCode` values on old documents are removed with `$unset` when the user saves their profile via `PATCH /api/users/me`.
 - **SchoolSettings** — **Complete** — school branding, homepage content, theme colors, contact details, SEO, timestamps.
 - **AuditLog** — **Complete** — append-only audit trail: actor snapshot, action code, summary, target, `visibility` (`school` | `system`), `schoolScope`, IP/user-agent, `createdAt` only (no updates/deletes).
-- **Student** — **Complete** — student registration with auto-generated 10-digit ID (`YYYY` + class + serial), class/section/roll, guardian details, active/inactive tabs; deactivate only (no hard delete). **Class**, **Attendance**, **Ticket** — **Remaining (not started)**.
+- **Student** — **Complete** — student registration with auto-generated 10-digit ID (`YYYY` + class code + serial), `classId` ref to SchoolClass, class/section/roll, guardian details, active/inactive tabs; deactivate only (no hard delete).
+- **SchoolClass** — **Complete** — class definitions: name, `classCode` (1–99, unique), section capacity, sort order, active flag; bootstrap levels 1–12 on first access.
+- **Attendance**, **Ticket** — **Remaining (not started)**.
 
 ## 8. Phase-by-phase build plan
 
@@ -181,7 +185,7 @@ Implement in `models/*.ts` with Mongoose. Core entities:
 | 5 | Teacher: dashboard, profile, account (incl. password), routine/tickets placeholders | **Complete** (routine/tickets are placeholders) |
 | 6 | Public website: homepage content + branding from settings | **Complete** |
 | 7 | “Coming Soon” pages for all other sidebar modules | **Remaining** — 10 modules scaffolded in `PLACEHOLDER_MODULES`; 8 spec modules not in nav |
-| 8 | Responsive polish, tables, forms, loading/empty states | **Remaining** — user tables/forms/toasts done; upload, email, charts, PDF not integrated |
+| 8 | Responsive polish, tables, forms, loading/empty states | **Remaining** — user/student/class tables/forms/toasts done; admit-card PDF integrated; upload, email UI, charts not integrated |
 
 ## 9. API Routes
 
@@ -190,7 +194,9 @@ Implement in `models/*.ts` with Mongoose. Core entities:
 - Authenticated profile: `GET/PATCH /api/users/me` (name, email, optional 11-digit `phone` or empty to clear); `PATCH /api/users/me/theme` (dashboard `light` / `dark`) — **Complete**
 - Settings: `GET/PUT /api/settings` — **Complete**
 - Audit logs: `GET /api/audit-logs` — **Complete** (read-only, role-scoped; append-only — no write/delete routes). User CRUD always logged via `lib/user-mutations.ts`. Student CRUD logged via `lib/student-mutations.ts`. Email via `lib/email.ts` (`email.send`, `email.failed`). Messaging module should log `message.send` when built.
-- Students: `GET/POST /api/students`, `GET/PUT /api/students/[id]` — **Complete** (Admin + SuperAdmin; paginated list with filters; deactivate via `isActive`).
+- Students: `GET/POST /api/students`, `GET/PUT /api/students/[id]`, `GET /api/students/[id]/history` — **Complete** (Admin + SuperAdmin create/update; Teacher read-only list; paginated list with filters; deactivate via `isActive`; per-student audit history).
+- Classes: `GET/POST /api/classes`, `GET/PUT /api/classes/[id]` — **Complete** (Admin + SuperAdmin; list with student counts; deactivate blocked if students enrolled).
+- Admit cards: `GET /api/admit-cards/[studentId]/pdf` — **Complete** (SuperAdmin + Admin + Teacher; term query param; inline or download; bulk ZIP from client).
 - Upload: `POST /api/upload` — **Remaining (not started)**
 
 ## 10. UI and responsiveness
@@ -250,13 +256,15 @@ Use the six prompt blocks you provided for:
 
 - [x] Role-based login and redirects
 - [x] SuperAdmin/Admin/Teacher permissions work (for live modules)
+- [x] Class management (CRUD, student counts, deactivate guard)
 - [x] Public website works without login
 - [x] Responsive at 375px, 768px, 1280px (dashboard shell and live panels)
 - [ ] Loading, empty, and error states covered (all modules)
 - [x] Env vars documented
 - [ ] MongoDB indexes and auth secret secured (beyond User/Settings basics)
-- [ ] All sidebar modules implemented (19 of 22 + extras still remaining; see §16)
-- [ ] Cloudinary upload, email, charts, and PDF export integrated
+- [ ] All sidebar modules implemented (16 of 22 + extras still remaining; see §16)
+- [x] PDF export integrated (admit cards v1 via `@react-pdf/renderer`)
+- [ ] Cloudinary upload, email UI, and charts integrated
 
 ## 15. Repo implementation snapshot
 
@@ -267,14 +275,15 @@ Short-lived reference for what the **repo actually ships today** when it differs
 | **Account** | Route `/dashboard/account`; profile form (name, email, phone) with dirty-state **Save profile**; password change in a **modal**; feedback via **toasts** (`react-hot-toast`), not inline success banners. |
 | **Phone** | Shared helpers in `lib/user-phone.ts` (`USER_PHONE_DIGITS` = 11, sanitize digits-only input). **Frontend** validation before `PATCH`; **backend** Zod on `PATCH /api/users/me`. |
 | **Toasts** | `AppToaster` mounted in `app/layout.tsx` inside `AuthSessionProvider`; styled for light/dark (`html.dark`). |
-| **Placeholder modules** | Source of truth: `PLACEHOLDER_MODULES` in `lib/dashboard-modules.ts` — Student Attendance, Student Accounts, Admit Card, Exam & Result, Inventory, Calendar, Class Routine, Security R&P, Tickets (each row lists allowed roles). **Student Management** uses real routes at `/dashboard/{role}/students`. **Student Menu** slugs: `STUDENT_MENU_SLUGS` in the same file. Nav assembly: `lib/constants.ts`. |
-| **Models** | `models/User.ts`, `models/SchoolSettings.ts`, `models/AuditLog.ts`, `models/Student.ts`. No Class, Attendance, or Ticket schemas. |
-| **Activity logs** | Route `/dashboard/activity-logs`; `GET /api/audit-logs`; writers in `lib/audit-log.ts` and **`lib/user-mutations.ts`**. **SuperAdmin** sees all logs; **Admin** sees all Admin + Teacher actor logs; **Teacher** sees own `actorId` only. Logs cannot be deleted. |
-| **Dependencies not wired** | `cloudinary`, `next-cloudinary`, `nodemailer`, `recharts`, TipTap — installed in `package.json` but unused in app code. |
+| **Placeholder modules** | Source of truth: `PLACEHOLDER_MODULES` in `lib/dashboard-modules.ts` — Student Attendance, Student Accounts, Exam & Result, Inventory, Calendar, Class Routine, Security R&P, Tickets (each row lists allowed roles). **Class List**, **Student List**, and **Admit Card** use real routes under `/dashboard/{role}/classes`, `/students`, `/admit-cards`. **Student Menu** slugs: `STUDENT_MENU_SLUGS` in the same file. Nav assembly: `lib/constants.ts`. |
+| **Models** | `models/User.ts`, `models/SchoolSettings.ts`, `models/AuditLog.ts`, `models/Student.ts`, `models/SchoolClass.ts`. No Attendance or Ticket schemas yet. |
+| **Activity logs** | Route `/dashboard/activity-logs`; `GET /api/audit-logs`; writers in `lib/audit-log.ts`, `lib/user-mutations.ts`, `lib/student-mutations.ts`, `lib/class-mutations.ts`. **SuperAdmin** sees all logs; **Admin** sees all Admin + Teacher actor logs; **Teacher** sees own `actorId` only. Logs cannot be deleted. |
+| **PDF export** | Admit cards v1 via `@react-pdf/renderer` — `lib/admit-card-pdf.ts`, `components/pdf/admit-card-document.tsx`, `GET /api/admit-cards/[studentId]/pdf`. |
+| **Dependencies not wired** | `cloudinary`, `next-cloudinary`, `recharts`, TipTap, `@tanstack/react-table`, `axios` — installed but unused in app code. `nodemailer` has `lib/email.ts` but no callers yet. |
 
 ## 16. Module completion tracker
 
-**Summary:** 9 areas **Complete** · 11 of 22 sidebar modules **Remaining (scaffolded)** · 9 of 22 **Remaining (not started)** · upload, email, PDF **Remaining (not started)**
+**Summary:** 12 areas **Complete** · 8 of 22 sidebar modules **Remaining (scaffolded)** · 9 of 22 **Remaining (not started)** · upload, email UI **Remaining (not started)** · PDF **Complete (admit cards v1)**
 
 | Module / area | Status | Notes | Key paths |
 | --- | --- | --- | --- |
@@ -287,13 +296,14 @@ Short-lived reference for what the **repo actually ships today** when it differs
 | Auth & roles | **Complete** | Credentials login, JWT, proxy redirects | `lib/auth.ts`, `app/api/auth/`, `proxy.ts` |
 | Activity logs | **Complete** | SuperAdmin: all; Admin: admin+teacher actors; Teacher: own | `lib/audit-log-query.ts`, `lib/user-mutations.ts`, `app/dashboard/activity-logs/` |
 | Online Application | Remaining (not started) | Not in sidebar or codebase | — |
-| Student Menu (group) | Partial | Collapsible nav; Student Management live; other children placeholders | `lib/constants.ts`, `STUDENT_MENU_SLUGS` |
+| Class Management | **Complete** | CRUD, student counts, deactivate guard, bootstrap 1–12 | `models/SchoolClass.ts`, `app/dashboard/*/classes/`, `app/api/classes/` |
+| Student Menu (group) | Partial | Collapsible nav; Class List, Student List, Admit Card live; other children placeholders | `lib/constants.ts`, `STUDENT_MENU_SLUGS` |
 | Diary Setting | Remaining (not started) | Not in `PLACEHOLDER_MODULES` or nav | — |
 | Student Management | **Complete** | Auto ID `YYYYCCSSS`, active/inactive tabs, full CRUD, audit logs | `models/Student.ts`, `app/dashboard/*/students/`, `app/api/students/` |
 | Student Attendance | Remaining (scaffolded) | Coming soon placeholder | slug `student-attendance` |
 | Student Accounts | Remaining (scaffolded) | Coming soon placeholder | slug `student-accounts` |
 | General Accounts | Remaining (not started) | Not in sidebar or codebase | — |
-| Admit Card | **Complete (v1)** | Term selector + per-student PDF download | `app/dashboard/*/admit-cards/`, `app/api/admit-cards/[studentId]/pdf/` |
+| Admit Card | **Complete (v1)** | Term selector, preview, per-student PDF, bulk ZIP by class | `app/dashboard/*/admit-cards/`, `app/api/admit-cards/[studentId]/pdf/`, `lib/admit-card-pdf.ts` |
 | Exam & Result | Remaining (scaffolded) | Coming soon placeholder | slug `exam-result` |
 | Messaging | Remaining (not started) | Not in sidebar; admin dashboard shows “Coming in a later phase” | — |
 | Inventory | Remaining (scaffolded) | Coming soon placeholder | slug `inventory` |
@@ -308,7 +318,7 @@ Short-lived reference for what the **repo actually ships today** when it differs
 | Tickets | Remaining (scaffolded) | Module slug + teacher dedicated page | `app/dashboard/teacher/tickets/page.tsx`, slug `tickets` |
 | Basic Settings | Remaining (not started) | Distinct from school website settings; not in nav | — |
 | File upload (Cloudinary) | Remaining (not started) | Deps installed; no `/api/upload` or upload UI | — |
-| Email (Nodemailer) | Remaining (not started) | Dep installed; zero usage | — |
-| PDF export | Remaining (not started) | Planned in spec; not implemented | — |
+| Email (Nodemailer) | Remaining (not started) | `lib/email.ts` ready; no app callers yet | `lib/email.ts` |
+| PDF export | **Complete (admit cards v1)** | `@react-pdf/renderer` + bulk ZIP via JSZip | `lib/admit-card-pdf.ts`, `components/pdf/admit-card-document.tsx` |
 
 Placeholder UI is rendered by `components/dashboard/placeholder-module-page.tsx` via `app/dashboard/{role}/module/[slug]/page.tsx`.

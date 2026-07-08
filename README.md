@@ -1,6 +1,6 @@
 # BD School Management System
 
-Next.js, MongoDB, Auth.js — single-school admin + public site. **[Full spec](docs/SCHOOL_MANAGEMENT_FULL_PROJECT_PLAN.md)** · **[AGENTS.md](AGENTS.md)** (Cursor / Next.js notes)
+Next.js, MongoDB, Auth.js — single-school admin + public site. **[Full spec](docs/SCHOOL_MANAGEMENT_FULL_PROJECT_PLAN.md)** · **[Current status & modules](docs/PROJECT_STATUS_AND_MODULES.md)** · **[AGENTS.md](AGENTS.md)** (Cursor / Next.js notes)
 
 ## Quick start
 
