@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { canManageStudentsApi } from "@/lib/auth-roles";
+import { canListStudentsApi, canManageStudentsApi } from "@/lib/auth-roles";
 import { updateStudent } from "@/lib/student-mutations";
 import { getStudentById } from "@/lib/student-query";
 
@@ -10,7 +10,7 @@ type Context = {
 
 export async function GET(_request: Request, context: Context) {
   const session = await auth();
-  if (!session || !canManageStudentsApi(session.user.role)) {
+  if (!session || !canListStudentsApi(session.user.role)) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
 

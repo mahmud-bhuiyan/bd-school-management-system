@@ -43,13 +43,23 @@ export async function listStudents(params: StudentListParams): Promise<StudentLi
 
   const search = params.search?.trim();
   if (search) {
-    const regex = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-    filter.$or = [
+    const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(escaped, "i");
+    const orConditions: Record<string, unknown>[] = [
       { name: regex },
       { studentId: regex },
       { fatherName: regex },
       { motherName: regex },
     ];
+
+    if (/^\d{4}$/.test(search)) {
+      const sessionYear = Number(search);
+      if (sessionYear >= 2000 && sessionYear <= 2100) {
+        orConditions.push({ academicSession: sessionYear });
+      }
+    }
+
+    filter.$or = orConditions;
   }
 
   const [students, total] = await Promise.all([

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import ConfirmDialog from "@/components/dashboard/ui/confirm-dialog";
 import DataTable from "@/components/dashboard/ui/data-table";
+import { CLASS_DEACTIVATE_HAS_STUDENTS_MESSAGE } from "@/lib/class-messages";
 import type { ClassSummary } from "@/lib/class-query";
 
 type ClassesTableProps = {
@@ -41,6 +42,15 @@ export default function ClassesTable({ editBasePath, addHref }: ClassesTableProp
   useEffect(() => {
     void fetchClasses();
   }, [fetchClasses]);
+
+  function requestDeactivate(schoolClass: ClassSummary) {
+    if ((schoolClass.studentCount ?? 0) > 0) {
+      toast.error(CLASS_DEACTIVATE_HAS_STUDENTS_MESSAGE);
+      return;
+    }
+
+    setConfirmState({ classId: schoolClass.id, className: schoolClass.name });
+  }
 
   async function deactivateClass(classId: string) {
     setPendingId(classId);
@@ -136,9 +146,7 @@ export default function ClassesTable({ editBasePath, addHref }: ClassesTableProp
                   <button
                     type="button"
                     disabled={pendingId === schoolClass.id}
-                    onClick={() =>
-                      setConfirmState({ classId: schoolClass.id, className: schoolClass.name })
-                    }
+                    onClick={() => requestDeactivate(schoolClass)}
                     className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     Deactivate

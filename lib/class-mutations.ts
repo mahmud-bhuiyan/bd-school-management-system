@@ -7,7 +7,12 @@ import {
   type CreateClassInput,
   type UpdateClassInput,
 } from "@/lib/class-schemas";
-import { toClassSummary, type ClassSummary } from "@/lib/class-query";
+import { CLASS_DEACTIVATE_HAS_STUDENTS_MESSAGE } from "@/lib/class-messages";
+import {
+  countStudentsForClass,
+  toClassSummary,
+  type ClassSummary,
+} from "@/lib/class-query";
 import type { UserRole } from "@/lib/roles";
 import { SchoolClass } from "@/models/SchoolClass";
 
@@ -143,6 +148,16 @@ export async function updateClass(
     changedFields.push("sortOrder");
   }
   if (data.isActive !== undefined && data.isActive !== schoolClass.isActive) {
+    if (data.isActive === false) {
+      const studentCount = await countStudentsForClass(
+        String(schoolClass._id),
+        schoolClass.classCode
+      );
+      if (studentCount > 0) {
+        return { ok: false, status: 409, message: CLASS_DEACTIVATE_HAS_STUDENTS_MESSAGE };
+      }
+    }
+
     updates.isActive = data.isActive;
     changedFields.push("isActive");
   }

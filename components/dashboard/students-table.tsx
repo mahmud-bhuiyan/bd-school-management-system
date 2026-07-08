@@ -5,8 +5,12 @@ import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import ConfirmDialog from "@/components/dashboard/ui/confirm-dialog";
 import DataTable from "@/components/dashboard/ui/data-table";
+import Pagination from "@/components/dashboard/ui/pagination";
+import StudentFilterResetButton from "@/components/dashboard/student-filter-reset-button";
+import StudentSearchInput from "@/components/dashboard/student-search-input";
 import { SECTION_OPTIONS, classLabelFromMap } from "@/lib/student-class-levels";
 import type { ClassSummary } from "@/lib/class-query";
+import { normalizeStudentSearchInput } from "@/lib/student-search";
 import { formatAdmissionDate } from "@/lib/student-display";
 import type { StudentSummary } from "@/lib/student-mutations";
 
@@ -55,7 +59,6 @@ export default function StudentsTable({ editBasePath, addHref }: StudentsTablePr
   const [search, setSearch] = useState("");
   const [classLevel, setClassLevel] = useState("");
   const [section, setSection] = useState("");
-  const [academicSession, setAcademicSession] = useState("");
   const [tab, setTab] = useState<StudentTab>("active");
   const [page, setPage] = useState(1);
   const [data, setData] = useState<ListResponse>({
@@ -92,10 +95,9 @@ export default function StudentsTable({ editBasePath, addHref }: StudentsTablePr
         limit: "8",
         isActive: tab === "active" ? "true" : "false",
       });
-      if (search.trim()) params.set("search", search.trim());
+      if (search.trim()) params.set("search", normalizeStudentSearchInput(search));
       if (classLevel) params.set("classLevel", classLevel);
       if (section) params.set("section", section);
-      if (academicSession.trim()) params.set("academicSession", academicSession.trim());
 
       const response = await fetch(`/api/students?${params.toString()}`);
       if (!response.ok) {
@@ -107,7 +109,16 @@ export default function StudentsTable({ editBasePath, addHref }: StudentsTablePr
     } finally {
       setLoading(false);
     }
-  }, [page, search, classLevel, section, academicSession, tab]);
+  }, [page, search, classLevel, section, tab]);
+
+  const hasActiveFilters = Boolean(search.trim() || classLevel || section);
+
+  function resetFilters() {
+    setSearch("");
+    setClassLevel("");
+    setSection("");
+    setPage(1);
+  }
 
   useEffect(() => {
     void fetchStudents();
@@ -215,15 +226,14 @@ export default function StudentsTable({ editBasePath, addHref }: StudentsTablePr
         ) : null}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <input
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+        <StudentSearchInput
           value={search}
-          onChange={(event) => {
-            setSearch(event.target.value);
+          onChange={(value) => {
+            setSearch(value);
             setPage(1);
           }}
-          placeholder="Search name, ID, parent"
-          className="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+          disabled={loading}
         />
         <select
           value={classLevel}
@@ -255,15 +265,9 @@ export default function StudentsTable({ editBasePath, addHref }: StudentsTablePr
             </option>
           ))}
         </select>
-        <input
-          value={academicSession}
-          onChange={(event) => {
-            setAcademicSession(event.target.value.replace(/\D/g, "").slice(0, 4));
-            setPage(1);
-          }}
-          placeholder="Session year (e.g. 2026)"
-          inputMode="numeric"
-          className="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+        <StudentFilterResetButton
+          onReset={resetFilters}
+          disabled={!hasActiveFilters || loading}
         />
       </div>
 
@@ -346,29 +350,12 @@ export default function StudentsTable({ editBasePath, addHref }: StudentsTablePr
         ))}
       </DataTable>
 
-      <div className="flex flex-col gap-3 text-sm text-slate-600 dark:text-slate-300 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-center sm:text-left">
-          Page {currentPage} of {totalPages}
-        </p>
-        <div className="flex justify-center gap-2 sm:justify-end">
-          <button
-            type="button"
-            onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-            disabled={currentPage === 1 || loading}
-            className="min-h-10 rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            Previous
-          </button>
-          <button
-            type="button"
-            onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-            disabled={currentPage === totalPages || loading}
-            className="min-h-10 rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            Next
-          </button>
-        </div>
-      </div>
+      <Pagination
+        page={currentPage}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        disabled={loading}
+      />
     </section>
   );
 }

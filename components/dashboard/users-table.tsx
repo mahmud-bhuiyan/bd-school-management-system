@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import ConfirmDialog from "@/components/dashboard/ui/confirm-dialog";
 import DataTable from "@/components/dashboard/ui/data-table";
+import Pagination from "@/components/dashboard/ui/pagination";
 
 type UserTableItem = {
   id: string;
@@ -192,29 +193,7 @@ export default function UsersTable({
         ))}
       </DataTable>
 
-      <div className="flex flex-col gap-3 text-sm text-slate-600 dark:text-slate-300 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-center sm:text-left">
-          Page {currentPage} of {totalPages}
-        </p>
-        <div className="flex justify-center gap-2 sm:justify-end">
-          <button
-            type="button"
-            onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-            disabled={currentPage === 1}
-            className="min-h-10 rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            Previous
-          </button>
-          <button
-            type="button"
-            onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-            disabled={currentPage === totalPages}
-            className="min-h-10 rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            Next
-          </button>
-        </div>
-      </div>
+      <Pagination page={currentPage} totalPages={totalPages} onPageChange={setPage} />
     </section>
   );
 }

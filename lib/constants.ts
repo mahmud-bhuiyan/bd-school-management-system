@@ -4,6 +4,7 @@ import {
   STUDENT_MENU_SLUGS,
   isPlaceholderSlugForRole,
 } from "@/lib/dashboard-modules";
+import { canAccessAdmitCardApi } from "@/lib/auth-roles";
 import type { UserRole } from "@/lib/roles";
 
 export { ROLES, type UserRole } from "@/lib/roles";
@@ -53,6 +54,12 @@ function studentMenuHref(role: UserRole, slug: string): string | null {
     }
     return null;
   }
+  if (slug === "admit-card") {
+    if (canAccessAdmitCardApi(role)) {
+      return `/dashboard/${role}/admit-cards`;
+    }
+    return null;
+  }
   if (isPlaceholderSlugForRole(role, slug)) {
     return placeholderHref(role, slug);
   }
@@ -88,30 +95,30 @@ function placeholderNavEntries(role: UserRole): DashboardNavEntry[] {
 function navForSuperadmin(): DashboardNavEntry[] {
   return [
     { kind: "link", label: "Dashboard", href: "/dashboard/superadmin" },
-    { kind: "link", label: "Activity logs", href: DASHBOARD_ACTIVITY_LOGS_HREF },
     { kind: "link", label: "Manage Admins", href: "/dashboard/superadmin/admins" },
     { kind: "link", label: "Manage Teachers", href: "/dashboard/superadmin/teachers" },
     { kind: "link", label: "Security Users", href: "/dashboard/superadmin/security-users" },
     ...placeholderNavEntries("superadmin"),
+    { kind: "link", label: "Activity logs", href: DASHBOARD_ACTIVITY_LOGS_HREF },
   ];
 }
 
 function navForAdmin(): DashboardNavEntry[] {
   return [
     { kind: "link", label: "Dashboard", href: "/dashboard/admin" },
-    { kind: "link", label: "Activity logs", href: DASHBOARD_ACTIVITY_LOGS_HREF },
     { kind: "link", label: "Teachers", href: "/dashboard/admin/teachers" },
     ...placeholderNavEntries("admin"),
+    { kind: "link", label: "Activity logs", href: DASHBOARD_ACTIVITY_LOGS_HREF },
   ];
 }
 
 function navForTeacher(): DashboardNavEntry[] {
   return [
     { kind: "link", label: "Dashboard", href: "/dashboard/teacher" },
-    { kind: "link", label: "Activity logs", href: DASHBOARD_ACTIVITY_LOGS_HREF },
     ...placeholderNavEntries("teacher"),
     { kind: "link", label: "Class routine", href: "/dashboard/teacher/routine" },
     { kind: "link", label: "Tickets", href: "/dashboard/teacher/tickets" },
+    { kind: "link", label: "Activity logs", href: DASHBOARD_ACTIVITY_LOGS_HREF },
   ];
 }
 

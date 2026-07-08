@@ -293,7 +293,7 @@ Short-lived reference for what the **repo actually ships today** when it differs
 | Student Attendance | Remaining (scaffolded) | Coming soon placeholder | slug `student-attendance` |
 | Student Accounts | Remaining (scaffolded) | Coming soon placeholder | slug `student-accounts` |
 | General Accounts | Remaining (not started) | Not in sidebar or codebase | — |
-| Admit Card | Remaining (scaffolded) | Coming soon placeholder | slug `admit-card` |
+| Admit Card | **Complete (v1)** | Term selector + per-student PDF download | `app/dashboard/*/admit-cards/`, `app/api/admit-cards/[studentId]/pdf/` |
 | Exam & Result | Remaining (scaffolded) | Coming soon placeholder | slug `exam-result` |
 | Messaging | Remaining (not started) | Not in sidebar; admin dashboard shows “Coming in a later phase” | — |
 | Inventory | Remaining (scaffolded) | Coming soon placeholder | slug `inventory` |

@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import DataTable from "@/components/dashboard/ui/data-table";
+import Pagination from "@/components/dashboard/ui/pagination";
 import {
   AUDIT_LOG_ACTIONS,
   AUDIT_LOG_ACTION_LABELS,
@@ -120,37 +120,11 @@ export default function ActivityLogsPanel({
         ))}
       </DataTable>
 
-      {totalPages > 1 ? (
-        <div className="flex items-center justify-between gap-3">
-          {page > 1 ? (
-            <Link
-              href={buildHref(page - 1, actionFilter, visibilityFilter)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-800 dark:border-slate-600 dark:text-slate-200"
-            >
-              Previous
-            </Link>
-          ) : (
-            <span className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-800 opacity-50 dark:border-slate-600 dark:text-slate-200">
-              Previous
-            </span>
-          )}
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Page {page} of {totalPages}
-          </p>
-          {page < totalPages ? (
-            <Link
-              href={buildHref(page + 1, actionFilter, visibilityFilter)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-800 dark:border-slate-600 dark:text-slate-200"
-            >
-              Next
-            </Link>
-          ) : (
-            <span className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-800 opacity-50 dark:border-slate-600 dark:text-slate-200">
-              Next
-            </span>
-          )}
-        </div>
-      ) : null}
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={(nextPage) => navigate(nextPage, actionFilter, visibilityFilter)}
+      />
     </div>
   );
 }
